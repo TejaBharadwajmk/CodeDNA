@@ -1,0 +1,59 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-codedna}
+      POSTGRES_USER: ${POSTGRES_USER:-codedna}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-codedna_dev_only}
+    volumes:
+      - codedna_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-codedna} -d ${POSTGRES_DB:-codedna}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://codedna:codedna_dev_only@postgres:5432/codedna}
+      CODEDNA_ADMIN_KEY: ${CODEDNA_ADMIN_KEY:?Set CODEDNA_ADMIN_KEY in .env}
+      CODEDNA_CORS_ORIGINS: ${CODEDNA_CORS_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
+      CODEDNA_HTTP_ALLOWLIST: ${CODEDNA_HTTP_ALLOWLIST:-}
+      CODEDNA_RATE_LIMIT_ENABLED: ${CODEDNA_RATE_LIMIT_ENABLED:-true}
+      CODEDNA_RATE_LIMIT_REQUESTS: ${CODEDNA_RATE_LIMIT_REQUESTS:-120}
+      CODEDNA_RATE_LIMIT_WINDOW_SECONDS: ${CODEDNA_RATE_LIMIT_WINDOW_SECONDS:-60}
+      CODEDNA_MAX_BODY_BYTES: ${CODEDNA_MAX_BODY_BYTES:-1048576}
+      CODEDNA_LOG_LEVEL: ${CODEDNA_LOG_LEVEL:-INFO}
+    command: >
+      sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --timeout-graceful-shutdown 15"
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  frontend:
+    build:
+      context: ./frontend/dashboard
+      dockerfile: Dockerfile
+      args:
+        VITE_CODEDNA_API_URL: ${VITE_CODEDNA_API_URL:-http://127.0.0.1:8000}
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "3000:8080"
+
+volumes:
+  codedna_pgdata:

@@ -1,0 +1,73 @@
+name: CodeDNA CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend:
+    name: Backend Compile, Tests & Security
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Compile Python sources
+        run: python -m compileall -q app sdk
+      - name: Run pytest suite
+        run: python -m pytest -q
+
+  frontend:
+    name: Frontend Typecheck, Tests & Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend/dashboard
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/dashboard/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Run Vitest suite
+        run: npm test
+      - name: TypeScript & Vite production build
+        run: npm run build
+
+  containers:
+    name: Docker Image Build Verification
+    runs-on: ubuntu-latest
+    needs: [backend, frontend]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build backend container
+        run: docker build -t codedna-backend:${{ github.sha }} ./backend
+      - name: Build frontend container
+        run: docker build -t codedna-frontend:${{ github.sha }} ./frontend/dashboard
+
+  deploy-production:
+    name: Deploy to AWS (Manual Approval)
+    runs-on: ubuntu-latest
+    needs: [containers]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    environment:
+      name: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Production deployment placeholder
+        run: |
+          echo "Manual approval granted. Run Terraform apply and ECS rolling deployment via configured AWS OIDC role."
