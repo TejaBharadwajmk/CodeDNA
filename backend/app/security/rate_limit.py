@@ -53,7 +53,13 @@ def get_client_ip(request: Request) -> str:
 def enforce_rate_limit(request: Request, bucket: str, default_limit: int = 120) -> None:
     if os.getenv("CODEDNA_RATE_LIMIT_ENABLED", "true").strip().lower() in {"0", "false", "no"}:
         return
-    limit = int(os.getenv("CODEDNA_RATE_LIMIT_REQUESTS", str(default_limit)))
+    raw_global = os.getenv("CODEDNA_RATE_LIMIT_REQUESTS")
+    if raw_global is not None and raw_global.strip():
+        global_limit = int(raw_global)
+        # Never allow a global override to loosen tighter authentication bucket limits
+        limit = min(global_limit, default_limit) if bucket.startswith("auth_") else global_limit
+    else:
+        limit = default_limit
     window = int(os.getenv("CODEDNA_RATE_LIMIT_WINDOW_SECONDS", "60"))
     client_ip = get_client_ip(request)
     rate_limiter.check(f"{bucket}:{client_ip}", max_requests=limit, window_seconds=window)

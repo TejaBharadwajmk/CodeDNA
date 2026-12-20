@@ -6,7 +6,9 @@ RUN npm ci
 
 COPY . .
 ARG VITE_CODEDNA_API_URL=http://127.0.0.1:8000
+ARG VITE_MCP_URL=http://127.0.0.1:8000/mcp/
 ENV VITE_CODEDNA_API_URL=${VITE_CODEDNA_API_URL}
+ENV VITE_MCP_URL=${VITE_MCP_URL}
 RUN npm run build
 
 FROM nginxinc/nginx-unprivileged:1.27-alpine

@@ -40,6 +40,7 @@ from app.approvals import (
     list_approvals,
 )
 from app.auth import ActorContext, auth_router, require_workspace_roles
+from app.auth.service import get_jwt_secret
 from app.database.db import (
     check_database_health,
     dispose_all_engines,
@@ -87,6 +88,7 @@ def _log_json(event: str, **fields: Any) -> None:
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
+    get_jwt_secret()
     init_db()
     _log_json("gateway_startup", status="ready")
     try:

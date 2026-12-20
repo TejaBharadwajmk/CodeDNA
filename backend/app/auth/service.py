@@ -17,7 +17,7 @@ from app.database.models import (
     WorkspaceMembershipModel,
     WorkspaceModel,
 )
-from app.database.session import get_session
+from app.database.session import get_session, is_sqlite_url
 
 _password_hasher = PasswordHasher()
 
@@ -33,6 +33,10 @@ def get_jwt_secret() -> str:
     configured = os.getenv("CODEDNA_JWT_SECRET", "").strip()
     if configured:
         return configured
+    if not is_sqlite_url():
+        raise RuntimeError(
+            "CODEDNA_JWT_SECRET must be configured in production (non-SQLite) deployments"
+        )
     return _EPHEMERAL_DEV_SECRET
 
 

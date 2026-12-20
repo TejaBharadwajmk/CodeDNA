@@ -184,3 +184,36 @@ def test_rate_limiting_body_size_limit_and_ready_probe(
         assert client.get("/tools", headers=admin_headers).status_code == 429
     finally:
         rate_limiter.reset()
+
+
+def test_auth_rate_limits_not_loosened_by_global_override(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    rate_limiter.reset()
+    monkeypatch.setenv("CODEDNA_RATE_LIMIT_ENABLED", "true")
+    monkeypatch.setenv("CODEDNA_RATE_LIMIT_REQUESTS", "120")
+    monkeypatch.setenv("CODEDNA_RATE_LIMIT_WINDOW_SECONDS", "60")
+    try:
+        # auth_forgot has default_limit=15; global 120 must NOT loosen it
+        for i in range(15):
+            resp = client.post("/auth/forgot-password", json={"email": f"u{i}@example.com"})
+            assert resp.status_code == 200
+        blocked = client.post("/auth/forgot-password", json={"email": "u99@example.com"})
+        assert blocked.status_code == 429
+    finally:
+        rate_limiter.reset()
+
+
+def test_jwt_secret_fails_fast_in_postgres_production_mode(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from app.auth.service import get_jwt_secret
+
+    monkeypatch.delenv("CODEDNA_JWT_SECRET", raising=False)
+    monkeypatch.setenv("DATABASE_URL", "postgresql+psycopg://codedna:pass@postgres:5432/codedna")
+    with pytest.raises(RuntimeError, match="CODEDNA_JWT_SECRET"):
+        get_jwt_secret()
+
+    # Local SQLite dev mode retains fallback
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    assert len(get_jwt_secret()) >= 32

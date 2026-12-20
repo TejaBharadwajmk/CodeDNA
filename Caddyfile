@@ -1,4 +1,11 @@
 {$CODEDNA_DOMAIN} {
+    header {
+        Strict-Transport-Security "max-age=31536000"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "strict-origin-when-cross-origin"
+    }
+
     # FastAPI routes are mounted at root (/auth/*, /tasks/*, /health, /ready, /integrations/*).
     # handle_path strips the /api prefix before forwarding to backend:8000.
     handle_path /api/* {
