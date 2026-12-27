@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="890" height="305" viewBox="0 0 890 305" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#A855F7"/>
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#A1A1AA"/>
+    </marker>
+  </defs>
+  <rect width="890" height="305" rx="12" fill="#0D0D0D" stroke="#292929" stroke-width="1.5"/>
+  <text x="24" y="34" fill="#FFFFFF" font-size="16" font-weight="700">9. Free-Tier Production Deployment Architecture (GitHub + Cloudflare Pages + Render + Neon)</text>
+  <line x1="24" y1="48" x2="866" y2="48" stroke="#292929" stroke-width="1"/>
+  <rect x="30" y="85" width="200" height="76" rx="8" fill="#141414" stroke="#292929" stroke-width="1.2"/><text x="130" y="119" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="600">GitHub Private Repo</text><text x="130" y="137" text-anchor="middle" fill="#A1A1AA" font-size="11">Push triggers auto-deploy</text><line x1="230" y1="123" x2="290" y2="123" stroke="#A855F7" stroke-width="1.8" marker-end="url(#arrow)"/><text x="260" y="117" text-anchor="middle" fill="#D8B4FE" font-size="10.5" font-weight="500">Deploy UI</text><line x1="230" y1="123" x2="290" y2="235" stroke="#A855F7" stroke-width="1.8" marker-end="url(#arrow)"/><text x="260" y="173" text-anchor="middle" fill="#D8B4FE" font-size="10.5" font-weight="500">Deploy API</text><rect x="290" y="85" width="260" height="76" rx="8" fill="#1A1326" stroke="#A855F7" stroke-width="2"/><text x="420" y="119" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="600">Cloudflare Pages (Free)</text><text x="420" y="137" text-anchor="middle" fill="#A1A1AA" font-size="11">codedna-c48.pages.dev
++ functions/api/[[path]].ts</text><line x1="420" y1="161" x2="420" y2="197" stroke="#A855F7" stroke-width="1.8" marker-end="url(#arrow)"/><text x="420" y="173" text-anchor="middle" fill="#D8B4FE" font-size="10.5" font-weight="500">Strip /api</text><rect x="290" y="197" width="260" height="76" rx="8" fill="#1A1326" stroke="#A855F7" stroke-width="2"/><text x="420" y="231" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="600">Render Web Service (Free)</text><text x="420" y="249" text-anchor="middle" fill="#A1A1AA" font-size="11">codedna-api.onrender.com
+Docker + Uvicorn + /mcp/</text><line x1="550" y1="235" x2="625" y2="235" stroke="#A855F7" stroke-width="1.8" marker-end="url(#arrow)"/><text x="587" y="229" text-anchor="middle" fill="#D8B4FE" font-size="10.5" font-weight="500">TLS psycopg</text><rect x="625" y="197" width="235" height="76" rx="8" fill="#141414" stroke="#292929" stroke-width="1.2"/><text x="742" y="231" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="600">Neon PostgreSQL (Free)</text><text x="742" y="249" text-anchor="middle" fill="#A1A1AA" font-size="11">Managed Postgres + Alembic</text><rect x="625" y="85" width="235" height="76" rx="8" fill="#141414" stroke="#292929" stroke-width="1.2"/><text x="742" y="119" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="600">External Clients &amp; Google</text><text x="742" y="137" text-anchor="middle" fill="#A1A1AA" font-size="11">MCP Clients -&gt; Render /mcp/
+Google OAuth -&gt; Pages /api/*</text>
+</svg>
