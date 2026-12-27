@@ -24,7 +24,7 @@ const DEFAULT_TIMEOUT_MS = 10000;
 
 export function normalizeBaseUrl(url: string): string {
   const trimmed = url.trim().replace(/\/+$/, "");
-  return trimmed || "http://127.0.0.1:8000";
+  return trimmed || "/api";
 }
 
 function readCookie(name: string): string {
@@ -70,7 +70,11 @@ export async function apiRequest<T>(
 ): Promise<T> {
   const { method = "GET", body, params } = options;
   const base = normalizeBaseUrl(config.baseUrl);
-  const url = new URL(`${base}${path.startsWith("/") ? path : `/${path}`}`);
+  const origin =
+    typeof window !== "undefined" && window.location?.origin
+      ? window.location.origin
+      : "http://127.0.0.1:5173";
+  const url = new URL(`${base}${path.startsWith("/") ? path : `/${path}`}`, origin);
 
   if (params) {
     for (const [key, value] of Object.entries(params)) {

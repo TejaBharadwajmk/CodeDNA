@@ -62,7 +62,8 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 const DEFAULT_BASE_URL =
-  import.meta.env.VITE_CODEDNA_API_URL || "http://127.0.0.1:8000";
+  import.meta.env.VITE_CODEDNA_API_URL ||
+  (import.meta.env.PROD ? "/api" : "http://127.0.0.1:8000");
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [baseUrl, setBaseUrlState] = useState<string>(DEFAULT_BASE_URL);

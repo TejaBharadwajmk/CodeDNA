@@ -61,9 +61,28 @@ def set_auth_cookies(
 
 
 def clear_auth_cookies(response: Response) -> None:
-    response.delete_cookie(key=ACCESS_COOKIE_NAME, path="/")
-    response.delete_cookie(key=REFRESH_COOKIE_NAME, path="/auth")
-    response.delete_cookie(key=CSRF_COOKIE_NAME, path="/")
+    secure = _cookie_secure()
+    response.delete_cookie(
+        key=ACCESS_COOKIE_NAME,
+        path="/",
+        httponly=True,
+        secure=secure,
+        samesite="lax",
+    )
+    response.delete_cookie(
+        key=REFRESH_COOKIE_NAME,
+        path="/auth",
+        httponly=True,
+        secure=secure,
+        samesite="lax",
+    )
+    response.delete_cookie(
+        key=CSRF_COOKIE_NAME,
+        path="/",
+        httponly=False,
+        secure=secure,
+        samesite="lax",
+    )
 
 
 def verify_csrf_if_cookie_auth(request: Request) -> None:
